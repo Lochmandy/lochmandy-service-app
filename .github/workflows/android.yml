@@ -43,7 +43,7 @@ jobs:
       - name: Build debug APK
         if: ${{ github.event_name == 'push' || inputs.build_type == 'debug' }}
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        run: chmod +x ./gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload debug APK
         if: ${{ github.event_name == 'push' || inputs.build_type == 'debug' }}
