@@ -1,0 +1,10 @@
+{
+  "appId": "com.lochmandy.service",
+  "appName": "Lochmandy Service",
+  "webDir": "www",
+  "server": {
+    "url": "https://serviceapp.lochmandy.com",
+    "androidScheme": "https",
+    "cleartext": false
+  }
+}

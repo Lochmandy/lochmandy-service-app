@@ -1,0 +1,24 @@
+# Node
+node_modules/
+
+# Capacitor / Android build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/
+android/.idea/
+android/captures/
+android/local.properties
+
+# Signing keys — never commit
+*.keystore
+*.jks
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local JDK test scratch
+LB.java
+LB2.java
+UDS.java
