@@ -22,3 +22,18 @@ Thumbs.db
 LB.java
 LB2.java
 UDS.java
+
+# iOS (generated in CI, plus build output)
+ios/App/Pods/
+ios/App/build/
+ios/App/output/
+ios/App/App/public/
+ios/DerivedData/
+*.ipa
+*.xcarchive
+
+# Apple signing material — never commit
+*.p8
+*.p12
+*.mobileprovision
+*.cer
