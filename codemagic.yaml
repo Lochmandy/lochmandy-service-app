@@ -32,13 +32,20 @@ workflows:
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Lochmandy Service uses the camera to scan the VIN barcode on the vehicle door jamb.'" "$PLIST"
       - name: Install CocoaPods dependencies
         script: cd ios/App && pod install
-      - name: Set up code signing (creates the distribution cert + profile via the API key)
+      - name: Set up code signing (generates the cert key, creates the cert + profile)
         script: |
           keychain initialize
-          # --create makes the signing certificate and the App Store provisioning
-          # profile if they don't exist yet (first build on a fresh Apple account).
+          # Fresh Apple account: no distribution certificate with a private key exists
+          # in CI yet. Generate a private key, create the distribution certificate from
+          # it, then create/fetch the App Store provisioning profile with that same key.
+          openssl genrsa -out /tmp/dist_cert_key.pem 2048
+          app-store-connect create-certificate \
+            --type IOS_DISTRIBUTION \
+            --certificate-key=@file:/tmp/dist_cert_key.pem \
+            --save || echo "Certificate may already exist; continuing with existing one"
           app-store-connect fetch-signing-files "$BUNDLE_ID" \
             --type IOS_APP_STORE \
+            --certificate-key=@file:/tmp/dist_cert_key.pem \
             --create
           keychain add-certificates
           xcode-project use-profiles
