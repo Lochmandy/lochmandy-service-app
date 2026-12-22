@@ -56,40 +56,14 @@ workflows:
       - name: Set the build number
         script: |
           cd ios/App && agvtool new-version -all "$BUILD_NUMBER"
-      - name: Archive (raw xcodebuild so any error is fully visible)
+      - name: Build and export the signed .ipa
         script: |
-          set -e
-          xcodebuild -workspace "$XCODE_WORKSPACE" -scheme "$XCODE_SCHEME" \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$CM_BUILD_DIR/build/App.xcarchive" \
-            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
-            archive
-      - name: Export the signed .ipa
-        script: |
-          set -e
-          PROFILE=$(ls -t "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision | head -1)
-          PROFILE_NAME=$(security cms -D -i "$PROFILE" | plutil -extract Name raw -o - -)
-          echo "Exporting with provisioning profile: $PROFILE_NAME"
-          cat > "$CM_BUILD_DIR/ExportOptions.plist" <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict>
-            <key>method</key><string>app-store-connect</string>
-            <key>teamID</key><string>${TEAM_ID}</string>
-            <key>signingStyle</key><string>manual</string>
-            <key>provisioningProfiles</key>
-            <dict><key>${BUNDLE_ID}</key><string>${PROFILE_NAME}</string></dict>
-            <key>destination</key><string>export</string>
-          </dict></plist>
-          PLIST
-          xcodebuild -exportArchive \
-            -archivePath "$CM_BUILD_DIR/build/App.xcarchive" \
-            -exportPath "$CM_BUILD_DIR/build/ipa" \
-            -exportOptionsPlist "$CM_BUILD_DIR/ExportOptions.plist"
-          ls -la "$CM_BUILD_DIR/build/ipa"
+          xcode-project build-ipa \
+            --workspace "$XCODE_WORKSPACE" \
+            --scheme "$XCODE_SCHEME" \
+            --archive-flags="IPHONEOS_DEPLOYMENT_TARGET=15.0"
     artifacts:
-      - build/ipa/*.ipa
+      - build/ios/ipa/*.ipa
     publishing:
       app_store_connect:
         auth: integration
