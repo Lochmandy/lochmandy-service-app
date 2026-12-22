@@ -4,16 +4,14 @@ workflows:
     max_build_duration: 60
     instance_type: mac_mini_m2
     integrations:
-      # Name this exactly the same when you add the App Store Connect API key
-      # in Codemagic: Team settings → Integrations → App Store Connect.
+      # Must match the App Store Connect API key name added in Codemagic
+      # (Team settings → Integrations → Developer Portal).
       app_store_connect: LochmandyASC
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.lochmandy.service
       vars:
         XCODE_WORKSPACE: "ios/App/App.xcworkspace"
         XCODE_SCHEME: "App"
+        BUNDLE_ID: "com.lochmandy.service"
       node: 20
       xcode: latest
       cocoapods: default
@@ -34,8 +32,16 @@ workflows:
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Lochmandy Service uses the camera to scan the VIN barcode on the vehicle door jamb.'" "$PLIST"
       - name: Install CocoaPods dependencies
         script: cd ios/App && pod install
-      - name: Set up code signing (uses the App Store Connect API key integration)
-        script: xcode-project use-profiles
+      - name: Set up code signing (creates the distribution cert + profile via the API key)
+        script: |
+          keychain initialize
+          # --create makes the signing certificate and the App Store provisioning
+          # profile if they don't exist yet (first build on a fresh Apple account).
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
+          keychain add-certificates
+          xcode-project use-profiles
       - name: Set the build number
         script: |
           cd ios/App
